@@ -1,47 +1,15 @@
 import { StatusBar } from 'expo-status-bar';
 import { Button, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import dummyData from './data/dummyData';
 import Row from './components/Row';
-import { useState, useEffect } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useState, useEffect, useReducer } from 'react';
+import { RowData } from './types/RowData';
+import { useTodos } from './hooks/UseTodos';
 
-const STORAGE_KEY = 'TODO_ITEMS';
+
 
 export default function App() {
   const [input, setInput] = useState('')
-  const [todos, setTodos] = useState(dummyData)
-
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const json = await AsyncStorage.getItem(STORAGE_KEY);
-        if (json) setTodos(JSON.parse(json));
-      } catch (e) {
-
-      }
-    })();
-  }, []);
-
-  useEffect(() => {
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
-  }, [todos]);
-
-
-  function buttonClicked() {
-    setTodos([{ id: todos.length + 1, title: input, done: false },
-    ...todos
-    ])
-  }
-
-  function toggleDone(id: number) {
-    setTodos(prev =>
-      prev.map(todo =>
-        todo.id === id ? { ...todo, done: !todo.done } : todo
-      )
-    );
-  }
-
+  const {state, buttonClicked, toggleDone, deleteTodo} = useTodos()
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Todo List</Text>
@@ -52,7 +20,7 @@ export default function App() {
           placeholder="Add task"
           keyboardType="default" />
         <Button
-          onPress={() => buttonClicked()}
+          onPress={() => buttonClicked(input)}
           title="Save"
           color="#3a5ed6ff"
         />
@@ -60,13 +28,14 @@ export default function App() {
       </View>
       <ScrollView>
         {
-          todos.map(item => (
+          state.map(item => (
             <Row
               key={item.id}
               id={item.id}
               title={item.title}
               done={item.done}
               toggleDone={toggleDone}
+              deleteTodo={deleteTodo}
             />
           ))
         }

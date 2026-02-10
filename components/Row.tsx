@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Image, Text, StyleSheet } from 'react-native';
+import { View, Image, Text, StyleSheet, Button } from 'react-native';
 
 
 type RowProps = {
@@ -7,15 +7,21 @@ type RowProps = {
     title: string;
     done?: boolean;
     toggleDone: (id: number) => void;
+    deleteTodo: (id:number) => void;
 };
 
 
 
-const Row = ({ id, title, done, toggleDone }: RowProps) => (
+const Row = ({ id, title, done, toggleDone, deleteTodo }: RowProps) => (
     <View style={styles.row}>
         <View style={styles.textContainer}>
             <Text onPress={() => toggleDone(id)}
                 style={[styles.title, { textDecorationLine: done ? 'line-through' : 'none' }]}>{title}</Text>
+                <Button 
+                    onPress={() => deleteTodo(id)}
+                    title="Delete"
+                    color="#3a5ed6ff"
+                    />
         </View>
     </View>
 );
@@ -43,7 +49,10 @@ const styles = StyleSheet.create({
     },
     textContainer: {
         flex: 1,
-        alignItems: 'center',
+        justifyContent: 'space-evenly',
+        flexDirection: 'row',
+        
+
     },
     title: {
         fontSize: 18,
@@ -54,6 +63,7 @@ const styles = StyleSheet.create({
         fontSize: 14,
         color: '#555',
     },
+
 });
 
 export default Row;
